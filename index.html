@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17569e">
+<title>سامانه آزمون آنلاین ریاضی — پایه هشتم</title>
+<style>
+/* ====================== تنظیمات پایه ====================== */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#17569e;
+  --blue-2:#2b7fe0;
+  --blue-3:#0e3d75;
+  --blue-soft:#e8f1fd;
+  --bg:#eef4fd;
+  --card:#ffffff;
+  --text:#132a44;
+  --muted:#6b83a3;
+  --border:#d8e3f5;
+  --green:#1f9d55;
+  --red:#d64545;
+  --shadow:0 10px 30px rgba(23,86,158,.10);
+  --shadow-sm:0 4px 14px rgba(23,86,158,.08);
+}
+html,body{height:100%}
+body{
+  font-family:'Vazirmatn','IRANSans','IRANYekan','Segoe UI',Tahoma,Arial,sans-serif;
+  background:linear-gradient(160deg,#e6f0fd 0%,#f7fbff 45%,#eaf3ff 100%);
+  color:var(--text);
+  direction:rtl;
+  min-height:100vh;
+  line-height:1.9;
+  -webkit-tap-highlight-color:transparent;
+}
+.hidden{display:none !important}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input{font-family:inherit}
+
+/* ====================== دکمه‌ها ====================== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 22px;border-radius:14px;font-size:16px;font-weight:700;
+  transition:transform .15s ease, box-shadow .2s ease, background .2s ease;
+  user-select:none;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue-2),var(--blue));
+  color:#fff;box-shadow:0 8px 20px rgba(23,86,158,.28);
+}
+.btn-primary:hover{box-shadow:0 10px 26px rgba(23,86,158,.38)}
+.btn-ghost{
+  background:#fff;color:var(--blue);border:1.5px solid var(--border);
+}
+.btn-ghost:hover{background:var(--blue-soft)}
+.btn-danger{background:linear-gradient(135deg,#e26060,#c93a3a);color:#fff}
+.btn-block{width:100%;margin-top:12px}
+
+/* ====================== صفحه ورود ====================== */
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:22px 16px;
+}
+.login-card{
+  width:100%;max-width:470px;background:var(--card);border-radius:26px;
+  box-shadow:var(--shadow);padding:34px 28px 26px;text-align:center;
+  border:1px solid #e6eefb;
+  animation:fadeUp .45s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.logo{
+  width:78px;height:78px;margin:0 auto 14px;border-radius:24px;
+  background:linear-gradient(135deg,var(--blue-2),var(--blue-3));
+  display:flex;align-items:center;justify-content:center;font-size:38px;
+  box-shadow:0 10px 24px rgba(23,86,158,.32);
+}
+.login-card h1{font-size:22px;color:var(--blue-3);margin-bottom:6px}
+.login-card .subtitle{font-size:14px;color:var(--muted);margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px}
+.chip{
+  background:var(--blue-soft);color:var(--blue);font-size:12.5px;font-weight:700;
+  padding:6px 13px;border-radius:999px;border:1px solid #d7e6fb;
+}
+.field{text-align:right;margin-bottom:14px}
+.field label{display:block;font-size:14px;font-weight:700;color:var(--blue-3);margin-bottom:7px}
+.field input{
+  width:100%;padding:13px 16px;border-radius:13px;border:1.5px solid var(--border);
+  font-size:15.5px;color:var(--text);background:#fbfdff;transition:.2s;
+  outline:none;
+}
+.field input:focus{border-color:var(--blue-2);background:#fff;box-shadow:0 0 0 4px rgba(43,127,224,.12)}
+.field input::placeholder{color:#a9bcd4}
+.error{color:var(--red);font-size:13.5px;font-weight:700;min-height:22px;margin-bottom:4px}
+.teacher-line{
+  margin-top:18px;padding-top:16px;border-top:1px dashed #dbe6f7;
+  font-size:13.5px;color:var(--muted);font-weight:700;
+}
+.teacher-line b{color:var(--blue-3)}
+
+/* ====================== سربرگ آزمون ====================== */
+.exam-header{
+  position:sticky;top:0;z-index:60;
+  background:linear-gradient(135deg,var(--blue-3),var(--blue),var(--blue-2));
+  color:#fff;padding:12px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:0 6px 22px rgba(14,61,117,.28);
+  flex-wrap:wrap;
+}
+.hdr-brand{display:flex;align-items:center;gap:11px}
+.brand-icon{
+  width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center;font-size:21px;
+  border:1px solid rgba(255,255,255,.25);
+}
+.brand-title{font-size:15px;font-weight:800;line-height:1.5}
+.brand-sub{font-size:12px;opacity:.85}
+.hdr-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);
+  padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:700;
+  display:flex;align-items:center;gap:7px;white-space:nowrap;
+}
+.pill.timer{
+  font-variant-numeric:tabular-nums;letter-spacing:.5px;
+  background:rgba(255,255,255,.95);color:var(--blue-3);font-size:15px;
+  border:none;box-shadow:0 3px 12px rgba(0,0,0,.15);
+}
+.pill.timer.warning{background:#ffe6e6;color:#c62828;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+
+/* ====================== نوار مشخصات آزمون ====================== */
+.exam-meta{
+  max-width:1180px;margin:16px auto 0;padding:0 16px;
+  display:flex;flex-wrap:wrap;gap:9px;
+}
+.meta-item{
+  background:#fff;border:1px solid var(--border);border-radius:12px;
+  padding:8px 14px;font-size:13px;font-weight:700;color:var(--blue-3);
+  box-shadow:var(--shadow-sm);
+}
+.meta-item span{color:var(--muted);font-weight:600}
+
+/* ====================== بدنه آزمون ====================== */
+.exam-body{
+  max-width:1180px;margin:18px auto 60px;padding:0 16px;
+  display:grid;grid-template-columns:1fr 285px;gap:18px;align-items:start;
+}
+.questions{display:flex;flex-direction:column;gap:16px}
+
+/* کارت سؤال */
+.q-card{
+  background:var(--card);border-radius:20px;padding:20px 20px 18px;
+  box-shadow:var(--shadow-sm);border:1px solid #e5eefb;
+  scroll-margin-top:120px;
+  transition:box-shadow .25s;
+}
+.q-card:hover{box-shadow:var(--shadow)}
+.q-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.q-num{
+  width:36px;height:36px;border-radius:11px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--blue-2),var(--blue));
+  color:#fff;font-weight:800;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(23,86,158,.28);
+}
+.q-score{
+  font-size:12px;font-weight:700;color:var(--blue);
+  background:var(--blue-soft);padding:4px 12px;border-radius:999px;
+  border:1px solid #d7e6fb;
+}
+.q-text{font-size:15.5px;font-weight:700;color:#16293f;margin-bottom:15px;line-height:2}
+.q-text sup{font-size:.72em}
+
+/* گزینه‌ها */
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;
+  border:1.5px solid var(--border);border-radius:13px;background:#fbfdff;
+  cursor:pointer;transition:.18s;font-size:14.5px;
+}
+.opt:hover{border-color:#9dc2ef;background:#f4f9ff}
+.opt input{accent-color:var(--blue);width:18px;height:18px;flex:0 0 auto;cursor:pointer}
+.opt-key{
+  width:26px;height:26px;border-radius:8px;flex:0 0 auto;
+  background:#e7effb;color:var(--blue);font-size:12.5px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  transition:.18s;
+}
+.opt-text{flex:1;font-weight:600;color:#233a55}
+.opt.selected{
+  border-color:var(--blue-2);background:#eaf3ff;
+  box-shadow:0 0 0 3px rgba(43,127,224,.13);
+}
+.opt.selected .opt-key{background:var(--blue);color:#fff}
+.opt.locked{cursor:not-allowed;opacity:.75}
+
+/* ستون کنار */
+.sidebar{position:sticky;top:96px}
+.side-card{
+  background:var(--card);border-radius:20px;padding:18px;
+  box-shadow:var(--shadow-sm);border:1px solid #e5eefb;
+}
+.side-card h3{
+  font-size:14.5px;color:var(--blue-3);margin-bottom:12px;
+  padding-bottom:10px;border-bottom:1px solid #eaf1fb;
+}
+.nav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:12px}
+.nav-btn{
+  aspect-ratio:1/1;border-radius:10px;background:#f1f6fd;
+  border:1.5px solid var(--border);color:var(--muted);
+  font-weight:800;font-size:13px;transition:.16s;
+  display:flex;align-items:center;justify-content:center;
+}
+.nav-btn:hover{border-color:var(--blue-2);color:var(--blue)}
+.nav-btn.answered{
+  background:linear-gradient(135deg,var(--blue-2),var(--blue));
+  color:#fff;border-color:transparent;
+  box-shadow:0 3px 10px rgba(23,86,158,.3);
+}
+.nav-legend{font-size:12px;color:var(--muted);font-weight:700;text-align:center;margin-bottom:14px}
+.progress-line{
+  font-size:12.5px;font-weight:800;color:var(--blue);
+  background:var(--blue-soft);border-radius:10px;padding:8px;
+  text-align:center;margin-bottom:12px;border:1px solid #d7e6fb;
+}
+
+/* ====================== صفحه نتیجه ====================== */
+#resultScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.result-card{
+  width:100%;max-width:520px;background:#fff;border-radius:26px;
+  box-shadow:var(--shadow);padding:36px 28px;text-align:center;
+  border:1px solid #e6eefb;animation:fadeUp .45s ease both;
+}
+.result-icon{font-size:56px;margin-bottom:10px}
+.result-card h2{font-size:21px;color:var(--blue-3);margin-bottom:8px}
+.result-msg{
+  font-size:14px;font-weight:700;color:var(--blue);
+  background:var(--blue-soft);border:1px solid #d7e6fb;
+  border-radius:12px;padding:9px 14px;margin:12px 0 20px;
+}
+.result-msg.timeup{background:#ffecec;color:#c62828;border-color:#ffd0d0}
+.score-circle{
+  width:150px;height:150px;margin:0 auto 20px;border-radius:50%;
+  background:conic-gradient(var(--blue-2) var(--p,0%), #e8f0fb 0);
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.score-circle::before{
+  content:'';position:absolute;inset:11px;border-radius:50%;background:#fff;
+  box-shadow:inset 0 2px 10px rgba(23,86,158,.10);
+}
+.score-inner{position:relative;text-align:center}
+.score-num{font-size:38px;font-weight:900;color:var(--blue-3);line-height:1.1}
+.score-total{font-size:13px;color:var(--muted);font-weight:700}
+.result-stats{display:flex;gap:10px;margin-bottom:20px}
+.stat{
+  flex:1;background:#f6fafe;border:1px solid var(--border);
+  border-radius:14px;padding:12px 8px;
+}
+.stat b{display:block;font-size:19px;color:var(--blue-3)}
+.stat span{font-size:12px;color:var(--muted);font-weight:700}
+.stat.ok b{color:var(--green)}
+.stat.bad b{color:var(--red)}
+.res-name{font-size:15px;font-weight:800;color:var(--text);margin-bottom:4px}
+
+/* ====================== مودال دبیر ====================== */
+.modal{
+  position:fixed;inset:0;z-index:200;background:rgba(11,36,66,.55);
+  backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;
+  padding:18px;
+}
+.modal-box{
+  background:#fff;border-radius:22px;width:100%;max-width:860px;
+  max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.3);
+  animation:fadeUp .3s ease both;
+}
+.modal-head{
+  position:sticky;top:0;background:linear-gradient(135deg,var(--blue-3),var(--blue));
+  color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+  z-index:2;
+}
+.modal-head h3{font-size:16px}
+.close-btn{
+  width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);
+  color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;
+}
+.close-btn:hover{background:rgba(255,255,255,.3)}
+.modal-body{padding:22px 20px}
+.teacher-auth{max-width:340px;margin:10px auto 20px;text-align:center}
+.teacher-auth p{font-size:14px;color:var(--muted);margin-bottom:14px;font-weight:700}
+.teacher-auth input{
+  width:100%;padding:13px 16px;border-radius:13px;border:1.5px solid var(--border);
+  font-size:15px;text-align:center;outline:none;background:#fbfdff;margin-bottom:10px;
+}
+.teacher-auth input:focus{border-color:var(--blue-2);box-shadow:0 0 0 4px rgba(43,127,224,.12)}
+.t-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.t-stat{
+  flex:1;min-width:130px;background:var(--blue-soft);border:1px solid #d7e6fb;
+  border-radius:14px;padding:12px 14px;text-align:center;
+}
+.t-stat b{display:block;font-size:22px;color:var(--blue-3)}
+.t-stat span{font-size:12.5px;color:var(--muted);font-weight:700}
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;min-width:520px}
+thead th{
+  background:linear-gradient(135deg,var(--blue),var(--blue-2));
+  color:#fff;padding:12px 10px;font-size:13.5px;font-weight:800;text-align:center;
+}
+tbody td{padding:11px 10px;text-align:center;border-bottom:1px solid #eef3fb;font-weight:600}
+tbody tr:nth-child(even){background:#f9fcff}
+tbody tr:last-child td{border-bottom:none}
+.badge-score{
+  display:inline-block;min-width:44px;padding:3px 10px;border-radius:999px;
+  font-weight:800;font-size:13px;background:var(--blue-soft);color:var(--blue);
+}
+.badge-score.high{background:#e3f8ec;color:var(--green)}
+.badge-score.low{background:#ffeaea;color:var(--red)}
+.empty-row td{color:var(--muted);padding:26px;font-weight:700}
+.t-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.t-note{
+  margin-top:16px;font-size:12.5px;color:var(--muted);font-weight:700;
+  background:#f6fafe;border:1px dashed #cfe0f6;border-radius:12px;padding:12px 14px;
+  line-height:1.9;
+}
+
+/* ====================== ریسپانسیو ====================== */
+@media (max-width:980px){
+  .exam-body{grid-template-columns:1fr}
+  .sidebar{position:static}
+}
+@media (max-width:700px){
+  .options{grid-template-columns:1fr}
+  .exam-header{padding:10px 12px}
+  .brand-title{font-size:13px}
+  .brand-sub{font-size:11px}
+  .pill{font-size:12px;padding:6px 11px}
+  .pill.timer{font-size:13.5px}
+  .q-card{padding:16px 15px}
+  .q-text{font-size:14.5px}
+  .exam-body{padding:0 11px;margin-bottom:40px}
+  .exam-meta{padding:0 11px}
+  .login-card{padding:26px 20px 20px}
+  .login-card h1{font-size:19px}
+  .result-card{padding:26px 18px}
+  .score-circle{width:130px;height:130px}
+  .score-num{font-size:32px}
+  .nav-grid{grid-template-columns:repeat(6,1fr)}
+}
+@media (max-width:380px){
+  .nav-grid{grid-template-columns:repeat(5,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== صفحه ورود ==================== -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="logo">📘</div>
+    <h1>سامانه آزمون آنلاین ریاضی</h1>
+    <p class="subtitle">ریاضی پایه هشتم — فصل‌های ۱، ۲ و ۳</p>
+
+    <div class="chips">
+      <span class="chip">۲۰ سؤال</span>
+      <span class="chip">۲۰ نمره</span>
+      <span class="chip">۹۰ دقیقه</span>
+      <span class="chip">چهارگزینه‌ای</span>
+    </div>
+
+    <div class="field">
+      <label for="firstName">نام</label>
+      <input id="firstName" type="text" placeholder="نام خود را وارد کنید" autocomplete="off" maxlength="30">
+    </div>
+    <div class="field">
+      <label for="lastName">نام خانوادگی</label>
+      <input id="lastName" type="text" placeholder="نام خانوادگی خود را وارد کنید" autocomplete="off" maxlength="30">
+    </div>
+
+    <div class="error" id="loginError"></div>
+
+    <button class="btn btn-primary btn-block" id="startBtn">🚀 شروع آزمون</button>
+    <button class="btn btn-ghost btn-block" id="teacherBtnLogin">🔐 ورود دبیر</button>
+
+    <div class="teacher-line">دبیر ریاضی: <b>طیب زارعی</b></div>
+  </div>
+</div>
+
+<!-- ==================== صفحه آزمون ==================== -->
+<div id="examScreen" class="hidden">
+  <header class="exam-header">
+    <div class="hdr-brand">
+      <div class="brand-icon">📘</div>
+      <div>
+        <div class="brand-title">آزمون ریاضی — پایه هشتم</div>
+        <div class="brand-sub">دبیر: طیب زارعی</div>
+      </div>
+    </div>
+    <div class="hdr-info">
+      <div class="pill">👤 <span id="hdrStudent"></span></div>
+      <div class="pill timer" id="timerBox">⏱ <span id="timerText">۰۰:۰۰:۰۰</span></div>
+    </div>
+  </header>
+
+  <div class="exam-meta">
+    <div class="meta-item"><span>درس:</span> ریاضی پایه هشتم</div>
+    <div class="meta-item"><span>محدوده:</span> فصل‌های ۱، ۲ و ۳</div>
+    <div class="meta-item"><span>تعداد سؤال:</span> ۲۰</div>
+    <div class="meta-item"><span>بارم هر سؤال:</span> ۱ نمره</div>
+    <div class="meta-item"><span>نمره کل:</span> ۲۰</div>
+    <div class="meta-item"><span>مدت:</span> ۹۰ دقیقه</div>
+  </div>
+
+  <main class="exam-body">
+    <section class="questions" id="questionsBox"></section>
+
+    <aside class="sidebar">
+      <div class="side-card">
+        <h3>🗺️ نقشه سؤالات</h3>
+        <div class="nav-grid" id="navGrid"></div>
+        <div class="nav-legend">سؤالات آبی‌رنگ پاسخ داده شده‌اند</div>
+        <div class="progress-line" id="progressText">پاسخ داده شده: ۰ از ۲۰</div>
+        <button class="btn btn-primary btn-block" id="finishBtn">✅ پایان آزمون و ثبت</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- ==================== صفحه نتیجه ==================== -->
+<div id="resultScreen" class="hidden">
+  <div class="result-card">
+    <div class="result-icon">🎓</div>
+    <h2>کارنامه آزمون ریاضی</h2>
+    <div class="res-name" id="resName"></div>
+    <div class="result-msg" id="resMessage"></div>
+
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-inner">
+        <div class="score-num" id="resScore">۰</div>
+        <div class="score-total">از ۲۰ نمره</div>
+      </div>
+    </div>
+
+    <div class="result-stats">
+      <div class="stat ok"><b id="resCorrect">۰</b><span>پاسخ صحیح</span></div>
+      <div class="stat bad"><b id="resWrong">۰</b><span>پاسخ نادرست</span></div>
+      <div class="stat"><b id="resTotal">۲۰</b><span>کل سؤالات</span></div>
+    </div>
+
+    <button class="btn btn-ghost btn-block" id="teacherBtnResult">🔐 مشاهده پنل دبیر</button>
+    <button class="btn btn-primary btn-block" id="newExamBtn">🔄 شروع آزمون جدید</button>
+  </div>
+</div>
+
+<!-- ==================== مودال پنل دبیر ==================== -->
+<div class="modal hidden" id="teacherModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🔐 پنل مدیریت دبیر — طیب زارعی</h3>
+      <button class="close-btn" id="closeTeacherModal">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- ورود با رمز -->
+      <div class="teacher-auth" id="teacherAuth">
+        <p>برای مشاهده فهرست دانش‌آموزان، رمز عبور دبیر را وارد کنید.</p>
+        <input type="password" id="teacherPass" placeholder="رمز عبور" autocomplete="off">
+        <div class="error" id="teacherError"></div>
+        <button class="btn btn-primary btn-block" id="teacherLoginBtn">ورود به پنل</button>
+        <div style="font-size:12px;color:#8ba1bd;margin-top:10px">رمز پیش‌فرض: 1234</div>
+      </div>
+
+      <!-- پنل -->
+      <div id="teacherPanel" class="hidden">
+        <div class="t-stats">
+          <div class="t-stat"><b id="statCount">۰</b><span>تعداد دانش‌آموزان شرکت‌کننده</span></div>
+          <div class="t-stat"><b id="statAvg">۰</b><span>میانگین نمرات</span></div>
+          <div class="t-stat"><b id="statMax">۰</b><span>بالاترین نمره</span></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:60px">ردیف</th>
+                <th>نام و نام خانوادگی</th>
+                <th style="width:110px">نمره (از ۲۰)</th>
+                <th style="width:180px">تاریخ و ساعت</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="t-actions">
+          <button class="btn btn-primary" id="exportExcelBtn">📊 دریافت فایل Excel</button>
+          <button class="btn btn-ghost" id="refreshListBtn">🔄 به‌روزرسانی فهرست</button>
+          <button class="btn btn-danger" id="clearListBtn">🗑️ پاک کردن سابقه</button>
+        </div>
+
+        <div class="t-note">
+          ⚠️ <b>توجه:</b> این نسخه به‌صورت محلی (LocalStorage) روی همین دستگاه کار می‌کند.
+          برای ثبت مرکزی نمرات همهٔ دانش‌آموزان روی دستگاه‌های مختلف، به یک سرور و پایگاه داده نیاز است.
+          فایل Excel خروجی را می‌توانید روی رایانه دبیر ذخیره و آرشیو کنید.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     ۱) بانک سؤالات (۲۰ سؤال چهارگزینه‌ای — ریاضی پایه هشتم)
+        محدوده: فصل‌های ۱، ۲ و ۳ کتاب ریاضی هشتم
+        - فصل ۱: عددهای صحیح و گویا (۷ سؤال)
+        - فصل ۲: عددهای اول          (۷ سؤال)
+        - فصل ۳: چندضلعی‌ها          (۶ سؤال)
+        ans = ایندکس گزینه صحیح (۰ تا ۳)
+     ========================================================= */
+  const QUESTIONS = [
+    /* ---------- فصل ۱: عددهای صحیح و گویا ---------- */
+    { q: 'حاصل (−۸) + (+۵) − (−۳) کدام است؟',
+      opts: ['۶', '−۶', '۰', '−۱۶'], ans: 2 },
+
+    { q: 'حاصل (−۳) × (−۵) ÷ (+۱۵) کدام است؟',
+      opts: ['−۱', '۵', '۱۵', '۱'], ans: 3 },
+
+    { q: 'حاصل ۳/۴ + (−۱/۲) کدام است؟',
+      opts: ['۱/۴', '−۱/۴', '۱/۲', '۵/۴'], ans: 0 },
+
+    { q: 'حاصل ۲/۳ ÷ (−۴/۹) کدام است؟',
+      opts: ['۳/۲', '−۸/۲۷', '−۳/۲', '۸/۲۷'], ans: 2 },
+
+    { q: 'کدام عدد گویا بین ۲/۵ و ۳/۵ قرار دارد؟',
+      opts: ['۱/۲', '۱/۵', '۴/۵', '۳/۴'], ans: 0 },
+
+    { q: 'عدد ۰/۷۵ به صورت کسر ساده کدام است؟',
+      opts: ['۷/۵', '۳/۴', '۷/۱۰', '۷۵/۱۰'], ans: 1 },
+
+    { q: 'اگر a = −۴ باشد، حاصل |a| − a کدام است؟',
+      opts: ['۰', '−۸', '۸', '۴'], ans: 2 },
+
+    /* ---------- فصل ۲: عددهای اول ---------- */
+    { q: 'کدام‌یک از اعداد زیر اول است؟',
+      opts: ['۲۱', '۲۷', '۵۱', '۳۱'], ans: 3 },
+
+    { q: 'تعداد شمارنده‌های عدد ۲۴ چند است؟',
+      opts: ['۶', '۱۰', '۱۲', '۸'], ans: 3 },
+
+    { q: 'ب.م.م دو عدد ۱۸ و ۲۴ کدام است؟',
+      opts: ['۶', '۳', '۱۲', '۷۲'], ans: 0 },
+
+    { q: 'ک.م.م دو عدد ۸ و ۱۲ کدام است؟',
+      opts: ['۴', '۲۴', '۴۸', '۹۶'], ans: 1 },
+
+    { q: 'تجزیه عدد ۹۰ به عامل‌های اول کدام است؟',
+      opts: ['۲ × ۳ × ۵', '۲<sup>۲</sup> × ۳ × ۵', '۲ × ۳<sup>۲</sup> × ۵', '۹ × ۱۰'], ans: 2 },
+
+    { q: 'مجموع چهار عدد اول کوچک چند است؟',
+      opts: ['۱۵', '۲۶', '۲۸', '۱۷'], ans: 3 },
+
+    { q: 'کدام‌یک از اعداد زیر مرکب است؟',
+      opts: ['۵۷', '۳۷', '۴۷', '۲۹'], ans: 0 },
+
+    /* ---------- فصل ۳: چندضلعی‌ها ---------- */
+    { q: 'مجموع زاویه‌های داخلی یک شش‌ضلعی چند درجه است؟',
+      opts: ['۵۴۰', '۹۰۰', '۱۰۸۰', '۷۲۰'], ans: 3 },
+
+    { q: 'در یک مثلث، اندازه دو زاویه ۵۰ و ۶۰ درجه است. اندازه زاویه سوم چند درجه است؟',
+      opts: ['۶۰', '۸۰', '۱۱۰', '۷۰'], ans: 3 },
+
+    { q: 'اندازه هر زاویه داخلی یک پنج‌ضلعی منتظم چند درجه است؟',
+      opts: ['۷۲', '۱۰۸', '۹۰', '۱۲۰'], ans: 1 },
+
+    { q: 'در یک مثلث متساوی‌الساقین، اندازه زاویه رأس ۴۰ درجه است. اندازه هر زاویه پایه چند درجه است؟',
+      opts: ['۷۰', '۴۰', '۵۰', '۸۰'], ans: 0 },
+
+    { q: 'کدام‌یک از چهارضلعی‌های زیر همه اضلاعش برابر است ولی زاویه‌هایش لزوماً ۹۰ درجه نیست؟',
+      opts: ['مستطیل', 'متوازی‌الاضلاع', 'ذوزنقه', 'لوزی'], ans: 3 },
+
+    { q: 'نقطه M روی عمودمنصف پاره‌خط AB قرار دارد. اگر MA = ۵ سانتی‌متر باشد، MB چند سانتی‌متر است؟',
+      opts: ['۵', '۲/۵', '۱۰', 'قابل تعیین نیست'], ans: 0 }
+  ];
+
+  /* =========================================================
+     ۲) ثابت‌ها و کلیدهای ذخیره‌سازی
+     ========================================================= */
+  const TOTAL_MS       = 90 * 60 * 1000;              // ۹۰ دقیقه
+  const SESSION_KEY    = 'riazi8_exam_session_v3';    // وضعیت آزمون جاری
+  const STUDENTS_KEY   = 'riazi8_exam_students_v3';   // فهرست دانش‌آموزان
+  const TEACHER_PASS   = '1234';                      // رمز پیش‌فرض دبیر
+  const OPTION_KEYS    = ['الف', 'ب', 'ج', 'د'];
+
+  /* =========================================================
+     ۳) ابزارهای کمکی
+     ========================================================= */
+  const $ = id => document.getElementById(id);
+  const FA_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  const toFa = n => String(n).replace(/\d/g, d => FA_DIGITS[+d]);
+
+  let session  = null;   // شیء وضعیت آزمون جاری
+  let timerId  = null;   // شناسه تایمر
+
+  /* ---------- ذخیره / بازیابی ---------- */
+  function saveSession() {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+  }
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function getStudents() {
+    try {
+      const raw = localStorage.getItem(STUDENTS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function setStudents(list) {
+    try { localStorage.setItem(STUDENTS_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  /* ---------- نمایش صفحه‌ها ---------- */
+  function hideAll() {
+    ['loginScreen', 'examScreen', 'resultScreen'].forEach(id => $(id).classList.add('hidden'));
+  }
+  function showLogin() {
+    hideAll();
+    $('loginScreen').classList.remove('hidden');
+  }
+  function showExam() {
+    hideAll();
+    $('examScreen').classList.remove('hidden');
+    $('hdrStudent').textContent = session.fullName;
+    restoreAnswers();
+    updateNavigator();
+    startTimer();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  /* =========================================================
+     ۴) ساخت سؤالات و نقشه سؤالات
+     ========================================================= */
+  function renderQuestions() {
+    const box = $('questionsBox');
+    box.innerHTML = QUESTIONS.map(function (q, i) {
+      const optsHtml = q.opts.map(function (o, j) {
+        return '<label class="opt" data-qi="' + i + '" data-oi="' + j + '">' +
+                 '<input type="radio" name="q' + i + '" value="' + j + '" data-qi="' + i + '">' +
+                 '<span class="opt-key">' + OPTION_KEYS[j] + '</span>' +
+                 '<span class="opt-text">' + o + '</span>' +
+               '</label>';
+      }).join('');
+
+      return '<div class="q-card" id="qcard-' + i + '">' +
+               '<div class="q-head">' +
+                 '<span class="q-num">' + toFa(i + 1) + '</span>' +
+                 '<span class="q-score">۱ نمره</span>' +
+               '</div>' +
+               '<div class="q-text">' + q.q + '</div>' +
+               '<div class="options">' + optsHtml + '</div>' +
+             '</div>';
+    }).join('');
+  }
+
+  function renderNavigator() {
+    const grid = $('navGrid');
+    grid.innerHTML = QUESTIONS.map(function (_, i) {
+      return '<button type="button" class="nav-btn" data-i="' + i + '">' + toFa(i + 1) + '</button>';
+    }).join('');
+
+    grid.addEventListener('click', function (e) {
+      const btn = e.target.closest('.nav-btn');
+      if (!btn) return;
+      const card = document.getElementById('qcard-' + btn.dataset.i);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  /* ---------- بازیابی پاسخ‌های قبلی (بعد از رفرش) ---------- */
+  function restoreAnswers() {
+    document.querySelectorAll('.opt input').forEach(function (inp) {
+      const i = Number(inp.dataset.qi);
+      const j = Number(inp.value);
+      const isChecked = !!(session && session.answers && session.answers[i] === j);
+      inp.checked = isChecked;
+      inp.disabled = !!(session && session.finished);
+    });
+    document.querySelectorAll('.opt').forEach(function (lb) {
+      const inp = lb.querySelector('input');
+      lb.classList.toggle('selected', inp.checked);
+      lb.classList.toggle('locked', inp.disabled);
+    });
+  }
+
+  /* ---------- به‌روزرسانی نقشه سؤالات ---------- */
+  function updateNavigator() {
+    if (!session) return;
+    let answered = 0;
+
+    document.querySelectorAll('.nav-btn').forEach(function (btn) {
+      const i = Number(btn.dataset.i);
+      const isAnswered = session.answers[i] !== undefined && session.answers[i] !== null;
+      btn.classList.toggle('answered', isAnswered);
+      if (isAnswered) answered++;
+    });
+
+    $('progressText').textContent = 'پاسخ داده شده: ' + toFa(answered) + ' از ' + toFa(QUESTIONS.length);
+  }
+
+  /* =========================================================
+     ۵) تایمر
+     ========================================================= */
+  function formatTime(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    const pad = n => (n < 10 ? '0' + n : String(n));
+    return toFa(pad(h) + ':' + pad(m) + ':' + pad(s));
+  }
+
+  function startTimer() {
+    if (timerId) clearInterval(timerId);
+    tick();
+    timerId = setInterval(tick, 1000);
+  }
+
+  function tick() {
+    if (!session || session.finished) {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      return;
+    }
+
+    const endTime = session.startTime + TOTAL_MS;
+    const remain  = Math.max(0, Math.floor((endTime - Date.now()) / 1000));
+
+    $('timerText').textContent = formatTime(remain);
+    $('timerBox').classList.toggle('warning', remain <= 300); // ۵ دقیقه آخر
+
+    if (remain <= 0) {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      finishExam(true);
+    }
+  }
+
+  /* =========================================================
+     ۶) شروع آزمون
+     ========================================================= */
+  function startExam() {
+    const fn = $('firstName').value.trim();
+    const ln = $('lastName').value.trim();
+
+    if (!fn || !ln) {
+      $('loginError').textContent = '⚠️ لطفاً نام و نام خانوادگی خود را کامل وارد کنید.';
+      return;
+    }
+    if (fn.length < 2 || ln.length < 2) {
+      $('loginError').textContent = '⚠️ نام و نام خانوادگی باید حداقل ۲ حرف باشد.';
+      return;
+    }
+
+    $('loginError').textContent = '';
+
+    session = {
+      firstName: fn,
+      lastName : ln,
+      fullName : fn + ' ' + ln,
+      startTime: Date.now(),
+      answers  : {},
+      finished : false,
+      timeUp   : false,
+      correct  : 0,
+      score    : 0
+    };
+
+    saveSession();
+    showExam();
+  }
+
+  /* =========================================================
+     ۷) پایان آزمون و تصحیح
+     ========================================================= */
+  function finishExam(auto) {
+    if (!session || session.finished) return;
+
+    session.finished   = true;
+    session.finishedAt = Date.now();
+    if (auto) session.timeUp = true;
+
+    let correct = 0;
+    QUESTIONS.forEach(function (q, i) {
+      if (session.answers[i] === q.ans) correct++;
+    });
+
+    session.correct = correct;
+    session.score   = correct; // هر سؤال ۱ نمره
+
+    saveSession();
+    registerStudent(session.fullName, session.score);
+
+    if (timerId) { clearInterval(timerId); timerId = null; }
+
+    showResult(auto);
+  }
+
+  /* ---------- ثبت دانش‌آموز (نام هر فرد فقط یک بار) ---------- */
+  function registerStudent(name, score) {
+    const list = getStudents();
+    const exists = list.some(s => s.name === name);
+    if (exists) return; // جلوگیری از ثبت تکراری نام
+    list.push({
+      name : name,
+      score: score,
+      date : new Date().toLocaleString('fa-IR')
+    });
+    setStudents(list);
+  }
+
+  /* =========================================================
+     ۸) نمایش کارنامه
+     ========================================================= */
+  function showResult(auto) {
+    hideAll();
+    $('resultScreen').classList.remove('hidden');
+
+    const total   = QUESTIONS.length;
+    const correct = session.correct || 0;
+    const wrong   = total - correct;
+
+    $('resName').textContent    = session.fullName;
+    $('resScore').textContent   = toFa(correct);
+    $('resCorrect').textContent = toFa(correct);
+    $('resWrong').textContent   = toFa(wrong);
+    $('resTotal').textContent   = toFa(total);
+
+    const msgEl = $('resMessage');
+    if (auto || session.timeUp) {
+      msgEl.textContent = '⏰ زمان آزمون به پایان رسید.';
+      msgEl.classList.add('timeup');
+    } else {
+      msgEl.textContent = '✅ پاسخ‌نامه شما با موفقیت ثبت شد.';
+      msgEl.classList.remove('timeup');
+    }
+
+    // درصد دایره نمره
+    const percent = Math.round((correct / total) * 100);
+    $('scoreCircle').style.setProperty('--p', percent + '%');
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  /* =========================================================
+     ۹) پنل دبیر
+     ========================================================= */
+  function openTeacherModal() {
+    $('teacherModal').classList.remove('hidden');
+    $('teacherPass').value = '';
+    $('teacherError').textContent = '';
+    $('teacherAuth').classList.remove('hidden');
+    $('teacherPanel').classList.add('hidden');
+  }
+
+  function closeTeacherModal() {
+    $('teacherModal').classList.add('hidden');
+  }
+
+  function checkTeacherPassword() {
+    if ($('teacherPass').value.trim() === TEACHER_PASS) {
+      $('teacherError').textContent = '';
+      $('teacherAuth').classList.add('hidden');
+      $('teacherPanel').classList.remove('hidden');
+      renderTeacherPanel();
+    } else {
+      $('teacherError').textContent = '⚠️ رمز عبور اشتباه است.';
+    }
+  }
+
+  function renderTeacherPanel() {
+    const list = getStudents();
+
+    // آمار
+    $('statCount').textContent = toFa(list.length);
+    if (list.length > 0) {
+      const scores = list.map(s => Number(s.score) || 0);
+      const sum = scores.reduce((a, b) => a + b, 0);
+      const avg = Math.round((sum / scores.length) * 100) / 100;
+      const max = Math.max.apply(null, scores);
+      $('statAvg').textContent = toFa(avg);
+      $('statMax').textContent = toFa(max);
+    } else {
+      $('statAvg').textContent = '۰';
+      $('statMax').textContent = '۰';
+    }
+
+    // جدول
+    const tbody = $('studentsTableBody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="4">هنوز هیچ دانش‌آموزی در آزمون شرکت نکرده است.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function (s, i) {
+      const sc = Number(s.score) || 0;
+      let cls = '';
+      if (sc >= 15) cls = 'high';
+      else if (sc < 10) cls = 'low';
+      return '<tr>' +
+               '<td>' + toFa(i + 1) + '</td>' +
+               '<td>' + s.name + '</td>' +
+               '<td><span class="badge-score ' + cls + '">' + toFa(sc) + '</span></td>' +
+               '<td>' + (s.date || '—') + '</td>' +
+             '</tr>';
+    }).join('');
+  }
+
+  /* ---------- خروجی Excel ---------- */
+  function exportExcel() {
+    const list = getStudents();
+    if (list.length === 0) {
+      alert('هنوز دانش‌آموزی ثبت نشده است.');
+      return;
+    }
+
+    let rows = '';
+    list.forEach(function (s, i) {
+      rows += '<tr>' +
+                '<td>' + (i + 1) + '</td>' +
+                '<td>' + s.name + '</td>' +
+                '<td>' + (Number(s.score) || 0) + '</td>' +
+                '<td>' + (s.date || '') + '</td>' +
+              '</tr>';
+    });
+
+    const html =
+      '<html><head><meta charset="utf-8"></head><body>' +
+        '<table border="1" style="font-family:Tahoma">' +
+          '<thead>' +
+            '<tr>' +
+              '<th>ردیف</th>' +
+              '<th>نام و نام خانوادگی</th>' +
+              '<th>نمره (از ۲۰)</th>' +
+              '<th>تاریخ و ساعت</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' + rows + '</tbody>' +
+        '</table>' +
+      '</body></html>';
+
+    const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'لیست-دانش‌آموزان-آزمون-ریاضی-هشتم.xls';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  /* =========================================================
+     ۱۰) اتصال رویدادها
+     ========================================================= */
+  function bindEvents() {
+
+    /* --- صفحه ورود --- */
+    $('startBtn').addEventListener('click', startExam);
+
+    ['firstName', 'lastName'].forEach(function (id) {
+      $(id).addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') startExam();
+      });
+    });
+
+    /* --- تغییر پاسخ‌ها --- */
+    $('questionsBox').addEventListener('change', function (e) {
+      const target = e.target;
+      if (!target || target.type !== 'radio') return;
+      if (!session || session.finished) return;
+
+      const i = Number(target.dataset.qi);
+      const j = Number(target.value);
+
+      session.answers[i] = j;
+      saveSession();
+
+      // استایل گزینه‌ها
+      document.querySelectorAll('.opt[data-qi="' + i + '"]').forEach(function (lb) {
+        lb.classList.toggle('selected', lb.querySelector('input').checked);
+      });
+
+      updateNavigator();
+    });
+
+    /* --- پایان آزمون --- */
+    $('finishBtn').addEventListener('click', function () {
+      if (!session || session.finished) return;
+
+      const answered = Object.keys(session.answers).length;
+      const message = answered < QUESTIONS.length
+        ? 'شما به ' + toFa(QUESTIONS.length - answered) + ' سؤال پاسخ نداده‌اید.\nآیا از ثبت نهایی آزمون مطمئن هستید؟'
+        : 'آیا از ثبت نهایی پاسخ‌نامه مطمئن هستید؟';
+
+      if (window.confirm(message)) finishExam(false);
+    });
+
+    /* --- پنل دبیر --- */
+    $('teacherBtnLogin').addEventListener('click', openTeacherModal);
+    $('teacherBtnResult').addEventListener('click', openTeacherModal);
+    $('closeTeacherModal').addEventListener('click', closeTeacherModal);
+    $('teacherLoginBtn').addEventListener('click', checkTeacherPassword);
+    $('teacherPass').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') checkTeacherPassword();
+    });
+
+    $('teacherModal').addEventListener('click', function (e) {
+      if (e.target === $('teacherModal')) closeTeacherModal();
+    });
+
+    $('refreshListBtn').addEventListener('click', renderTeacherPanel);
+    $('exportExcelBtn').addEventListener('click', exportExcel);
+
+    $('clearListBtn').addEventListener('click', function () {
+      if (window.confirm('آیا مطمئن هستید؟ تمام سوابق دانش‌آموزان پاک خواهد شد.')) {
+        setStudents([]);
+        renderTeacherPanel();
+      }
+    });
+
+    /* --- آزمون جدید --- */
+    $('newExamBtn').addEventListener('click', function () {
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      session = null;
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      $('firstName').value = '';
+      $('lastName').value = '';
+      $('loginError').textContent = '';
+      $('timerBox').classList.remove('warning');
+      $('timerText').textContent = '۰۰:۰۰:۰۰';
+      showLogin();
+    });
+
+    /* --- جلوگیری از خروج ناخواسته در حین آزمون --- */
+    window.addEventListener('beforeunload', function (e) {
+      if (session && !session.finished) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    });
+  }
+
+  /* =========================================================
+     ۱۱) راه‌اندازی اولیه
+     ========================================================= */
+  function init() {
+    renderQuestions();
+    renderNavigator();
+    bindEvents();
+
+    const saved = loadSession();
+
+    if (saved && typeof saved === 'object' && saved.fullName) {
+      session = saved;
+      // اطمینان از وجود فیلدها
+      if (!session.answers || typeof session.answers !== 'object') session.answers = {};
+
+      if (session.finished) {
+        showResult(!!session.timeUp);
+      } else {
+        showExam();
+      }
+    } else {
+      showLogin();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+})();
+</script>
+</body>
+  </html>
